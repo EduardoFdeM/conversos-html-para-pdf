@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Prisma BI – Quick Report</title>
+    <!-- Font Awesome para ícones -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      :root {
+        --primary: #2563eb;
+        --background: #f8fafc;
+        --card-background: #fff;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --border: #e2e8f0;
+        --green: #22c55e;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+        --amber: #fbbf24;
+      }
+      body {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+          'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: var(--text-primary);
+        margin: 0;
+        padding: 0;
+        background: var(--background);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        width: 210mm;
+        min-height: 297mm;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+      }
+      .report-container {
+        background: var(--card-background);
+        box-shadow: 0 10px 40px rgba(30, 41, 59, 0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        border-radius: 0;
+      }
+      header,
+      footer {
+        padding: 20px 30px;
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+      header {
+        background: var(--primary);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      header .title {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -1px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header .date {
+        font-size: 1rem;
+        font-weight: 500;
+      }
+      main {
+        padding: 30px;
+        flex-grow: 1;
+      }
+      section {
+        margin-bottom: 32px;
+        break-inside: avoid-page;
+      }
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        margin: 0 0 16px 0;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: #fffbeb;
+        border-left: 4px solid var(--amber);
+        border-radius: 8px;
+        padding: 16px;
+        color: #78350f;
+        font-size: 0.95rem;
+      }
+      .alert i {
+        margin-top: 3px;
+        color: var(--amber);
+      }
+      .score-card {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        background: var(--background);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .score-circle {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        flex-shrink: 0;
+      }
+      .score-circle svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform: rotate(-90deg);
+      }
+      .score-value {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.8rem;
+        font-weight: 700;
+      }
+      .score-low {
+        color: var(--green);
+      }
+      .score-medium {
+        color: var(--yellow);
+      }
+      .score-high {
+        color: var(--red);
+      }
+      .score-label {
+        font-size: 1.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .score-desc {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 4px;
+      }
+      .alerts-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 12px;
+      }
+      .alerts-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: #fffbeb;
+        border-left: 4px solid var(--amber);
+        border-radius: 8px;
+        padding: 12px 16px;
+        color: #78350f;
+        font-size: 0.95rem;
+      }
+      .alerts-list li i {
+        margin-top: 4px;
+        color: var(--amber);
+      }
+      .grid-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 32px;
+      }
+      .basic-data {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 1rem;
+      }
+      .basic-data li {
+        margin-bottom: 12px;
+      }
+      .risk-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .risk-bar {
+        font-size: 0.9rem;
+      }
+      .risk-bar-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        color: var(--text-secondary);
+      }
+      .risk-bar-track {
+        background: #e2e8f0;
+        border-radius: 4px;
+        height: 8px;
+        overflow: hidden;
+      }
+      .risk-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+      }
+      footer {
+        text-align: center;
+        font-size: 0.85rem;
+        border-top: 1px solid var(--border);
+      }
+
+      @media print {
+        body {
+          background: none;
+        }
+        .report-container {
+          border-radius: 0;
+          box-shadow: none;
+          border: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="report-container">
+      <header>
+        <div class="title"><i class="fas fa-shield-alt"></i> PRISMA BI</div>
+        <div class="date">08/07/2025</div>
+      </header>
+      <main>
+        <section class="summary">
+          <h2><i class="fas fa-file-alt"></i>Resumo Executivo</h2>
+          <div class="alert">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              André Janeiro Dias apresenta presença digital moderada, com
+              engajamento regular em suas duas contas: a pessoal (<a
+                href="https://instagram.com/andrejaneirodias"
+                target="_blank"
+                >@andrejaneirodias</a
+              >) e a institucional (<a
+                href="https://instagram.com/irmaos.diaspodcast"
+                target="_blank"
+                >@irmaos.diaspodcast</a
+              >), esta última em parceria com sua irmã. Não foram encontradas
+              mídias adversas ou registros regulatórios significativos. Possui
+              processos judiciais, a maioria encerrados e de menor gravidade. Há
+              indícios de conteúdo publicitário regular, mas nenhuma associação
+              direta com marcas polêmicas foi identificada.
+            </div>
+          </div>
+        </section>
+
+        <section class="risk-score">
+          <h2><i class="fas fa-tachometer-alt"></i>Score de Risco</h2>
+          <div class="score-card">
+            <div class="score-circle">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  fill="none"
+                  stroke="#e2e8f0"
+                  stroke-width="12"
+                />
+                <circle
+                  class="score-low"
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="12"
+                  pathLength="100"
+                  stroke-dasharray="18 100"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="score-value score-low">18</div>
+            </div>
+            <div>
+              <div class="score-label score-low">Baixo Risco</div>
+              <div class="score-desc">
+                Score baseado em análise automatizada de bases públicas, mídia
+                digital e verificação de sanções regulatórias.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="alerts">
+          <h2><i class="fas fa-exclamation-triangle"></i>Principais Alertas</h2>
+          <ul class="alerts-list">
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Processo em andamento
+              contra o Facebook por práticas abusivas.
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Três processos civis
+              por extravio de bagagem (Gol e Royal Air Maroc).
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Ação trabalhista contra
+              Itaú Unibanco (encerrada).
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Processo não
+              identificado claramente (Abdon Oliveira Brito x André).
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Sociedade em empresa
+              com a irmã (necessário definir foco da parceria).
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>ER abaixo da média em
+              conta pessoal (0.34%).
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Falta de clareza sobre
+              relação societária e uso do perfil pessoal vs podcast.
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Ausência de resposta
+              imediata em crises públicas (nenhuma detectada).
+            </li>
+          </ul>
+        </section>
+
+        <div class="grid-container">
+          <section class="basic-info">
+            <h2><i class="fas fa-user"></i>Dados Básicos</h2>
+            <ul class="basic-data">
+              <li><strong>Nome:</strong> André Janeiro Dias</li>
+              <li><strong>CPF:</strong> 215.273.758-03</li>
+              <li><strong>Idade:</strong> não informado</li>
+              <li>
+                <strong>Principais redes:</strong> @andrejaneirodias,
+                @irmaos.diaspodcast
+              </li>
+            </ul>
+          </section>
+
+          <section class="risk-distribution">
+            <h2><i class="fas fa-chart-pie"></i>Distribuição de Riscos</h2>
+            <div class="risk-bars">
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Legal</span><span>40%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 40%; background: var(--green)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Reputacional</span><span>20%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 20%; background: var(--yellow)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Comportamental</span><span>10%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 10%; background: var(--amber)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Relacionamentos</span><span>20%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 20%; background: var(--red)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Autenticidade</span><span>10%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 10%; background: var(--text-secondary)"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="disclaimer">
+          <h2><i class="fas fa-info-circle"></i>Importante</h2>
+          <div class="alert">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              Este é um relatório preliminar baseado em análise automatizada.
+              Para decisões críticas, recomenda-se a solicitação do
+              <strong>Full Report</strong> com análise humana especializada.
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer>
+        Relatório gerado por Prisma BI - Plataforma de Intelligence & Due
+        Diligence | Confidencial e de uso restrito
+      </footer>
+    </div>
+  </body>
+</html>

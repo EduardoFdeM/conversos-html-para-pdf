@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Prisma BI – Quick Report</title>
+    <!-- Font Awesome para ícones -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      :root {
+        --primary: #2563eb;
+        --background: #f8fafc;
+        --card-background: #fff;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --border: #e2e8f0;
+        --green: #22c55e;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+        --amber: #fbbf24;
+      }
+      body {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+          'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: var(--text-primary);
+        margin: 0;
+        padding: 0;
+        background: var(--background);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        width: 210mm;
+        min-height: 297mm;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+      }
+      .report-container {
+        background: var(--card-background);
+        box-shadow: 0 10px 40px rgba(30, 41, 59, 0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        border-radius: 0;
+      }
+      header,
+      footer {
+        padding: 20px 30px;
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+      header {
+        background: var(--primary);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      header .title {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -1px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header .date {
+        font-size: 1rem;
+        font-weight: 500;
+      }
+      main {
+        padding: 30px;
+        flex-grow: 1;
+      }
+      section {
+        margin-bottom: 32px;
+        break-inside: avoid-page;
+      }
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        margin: 0 0 16px 0;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: #fffbeb;
+        border-left: 4px solid var(--amber);
+        border-radius: 8px;
+        padding: 16px;
+        color: #78350f;
+        font-size: 0.95rem;
+      }
+      .alert i {
+        margin-top: 3px;
+        color: var(--amber);
+      }
+      .score-card {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        background: var(--background);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .score-circle {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        flex-shrink: 0;
+      }
+      .score-circle svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform: rotate(-90deg);
+      }
+      .score-value {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.8rem;
+        font-weight: 700;
+      }
+      .score-low {
+        color: var(--green);
+      }
+      .score-medium {
+        color: var(--yellow);
+      }
+      .score-high {
+        color: var(--red);
+      }
+      .score-label {
+        font-size: 1.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .score-desc {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 4px;
+      }
+      .alerts-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 12px;
+      }
+      .alerts-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: #fffbeb;
+        border-left: 4px solid var(--amber);
+        border-radius: 8px;
+        padding: 12px 16px;
+        color: #78350f;
+        font-size: 0.95rem;
+      }
+      .alerts-list li i {
+        margin-top: 4px;
+        color: var(--amber);
+      }
+      .grid-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 32px;
+      }
+      .basic-data {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 1rem;
+      }
+      .basic-data li {
+        margin-bottom: 12px;
+      }
+      .risk-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .risk-bar {
+        font-size: 0.9rem;
+      }
+      .risk-bar-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        color: var(--text-secondary);
+      }
+      .risk-bar-track {
+        background: #e2e8f0;
+        border-radius: 4px;
+        height: 8px;
+        overflow: hidden;
+      }
+      .risk-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+      }
+      footer {
+        text-align: center;
+        font-size: 0.85rem;
+        border-top: 1px solid var(--border);
+      }
+
+      @media print {
+        body {
+          background: none;
+        }
+        .report-container {
+          border-radius: 0;
+          box-shadow: none;
+          border: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="report-container">
+      <header>
+        <div class="title"><i class="fas fa-shield-alt"></i> PRISMA BI</div>
+        <div class="date">11/07/2025</div>
+      </header>
+      <main>
+        <section class="summary">
+          <h2><i class="fas fa-file-alt"></i>Resumo Executivo</h2>
+          <div class="alert">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              Sandoval Rodrigues da Matta, ex-prefeito de São Luís de Montes
+              Belos, apresenta histórico jurídico extenso com diversos processos
+              ligados à improbidade administrativa, incluindo condenações já
+              transitadas e execuções de sentença em andamento. É mencionado em
+              diversas matérias de imprensa por superfaturamento de imóveis e
+              bloqueio de bens por quase R$ 3 milhões, solicitado pelo
+              Ministério Público de Goiás. Além disso, está envolvido em ações
+              cíveis, criminais, tributárias e administrativas, muitas
+              relacionadas ao exercício da função pública e contratos com
+              empreiteiras. O risco é elevado tanto pela quantidade de
+              processos, quanto pela gravidade e natureza das acusações, que
+              envolvem dano ao erário, má gestão pública e ações ainda em
+              andamento.
+            </div>
+          </div>
+        </section>
+
+        <section class="risk-score">
+          <h2><i class="fas fa-tachometer-alt"></i>Score de Risco</h2>
+          <div class="score-card">
+            <div class="score-circle">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  fill="none"
+                  stroke="#e2e8f0"
+                  stroke-width="12"
+                />
+                <circle
+                  class="score-high"
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="12"
+                  pathLength="100"
+                  stroke-dasharray="91 100"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="score-value score-high">91</div>
+            </div>
+            <div>
+              <div class="score-label score-high">Alto Risco</div>
+              <div class="score-desc">
+                Score baseado em análise automatizada de bases públicas, mídia
+                digital e verificação de sanções regulatórias.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="alerts">
+          <h2><i class="fas fa-exclamation-triangle"></i>Principais Alertas</h2>
+          <ul class="alerts-list">
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Condenação por
+              improbidade administrativa com execução de sentença em curso.
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Envolvimento com
+              construtoras investigadas em ações cíveis e administrativas.
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Matérias jornalísticas
+              relatando superfaturamento e bloqueio de bens.
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Múltiplos processos em
+              vários estados e instâncias — cível, penal, eleitoral, tributária
+              e ambiental.
+            </li>
+            <li>
+              <i class="fas fa-exclamation-triangle"></i>Processos ainda ativos
+              ou sem desfecho envolvendo dano ao erário e irregularidades
+              contratuais.
+            </li>
+          </ul>
+        </section>
+
+        <div class="grid-container">
+          <section class="basic-info">
+            <h2><i class="fas fa-user"></i>Dados Básicos</h2>
+            <ul class="basic-data">
+              <li><strong>Nome:</strong> Sandoval Rodrigues da Matta</li>
+              <li><strong>CPF:</strong> 342.242.701-53</li>
+              <li><strong>Data de Nascimento:</strong> 29/04/1965 (60 anos)</li>
+              <li>
+                <strong>Cargo Público Anterior:</strong> Prefeito de São Luís de
+                Montes Belos (GO)
+              </li>
+            </ul>
+          </section>
+
+          <section class="risk-distribution">
+            <h2><i class="fas fa-chart-pie"></i>Distribuição de Riscos</h2>
+            <div class="risk-bars">
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Legal</span><span>45%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 45%; background: var(--red)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Reputacional</span><span>30%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 30%; background: var(--yellow)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Comportamental</span><span>15%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 15%; background: var(--amber)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Relacionamentos</span><span>10%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 10%; background: var(--green)"
+                  ></div>
+                </div>
+              </div>
+              <div class="risk-bar">
+                <div class="risk-bar-header">
+                  <span>Autenticidade</span><span>0%</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div
+                    class="risk-bar-fill"
+                    style="width: 0%; background: var(--text-secondary)"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section>
+          <h2><i class="fas fa-scroll"></i>Considerações Finais</h2>
+          <div class="alert">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              Este relatório indica risco elevado de comprometimento ético e
+              legal para qualquer tipo de relação institucional, contratação ou
+              associação de imagem. Recomenda-se evitar qualquer vínculo direto,
+              patrocínio, representação ou citação pública do indivíduo até que
+              todos os processos em andamento estejam judicialmente resolvidos.
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2><i class="fas fa-link"></i>Principais Links de Notícias</h2>
+          <div class="alert">
+            <i class="fas fa-link"></i>
+            <div>
+              <a
+                href="https://diariodegoias.com.br/mantida-condenacao-a-ex-prefeito-de-sao-luis-de-montes-belos-por-supervalorizacao-de-imoveis/14811/"
+                target="_blank"
+                >Mantida condenação a ex-prefeito de São Luís de Montes Belos
+                por superfaturamento de imóveis</a
+              >
+            </div>              
+          </div>
+            <div class="alert">
+              <i class="fas fa-link"></i>
+              <div>
+                <a
+                href="https://www.mpgo.mp.br/portal/noticia/execucao-de-sentenca-ex-prefeito-de-sao-luis-de-montes-belos-tem-quase-r-3-mi-bloqueados#.WNtV-mclHRY"
+                target="_blank"
+                >Execução de sentença: ex-prefeito de São Luís de Montes Belos tem quase R$ 3 mi bloqueados</a
+              >
+              </div> 
+        </section>
+      </main>
+      <footer>
+        Relatório gerado por Prisma BI - Plataforma de Intelligence & Due
+        Diligence | Confidencial e de uso restrito
+      </footer>
+    </div>
+  </body>
+</html>

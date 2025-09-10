@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>PRISMA BI - Full Report</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      :root {
+        --primary: #2563eb;
+        --background: #f8fafc;
+        --card-background: #fff;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --border: #e2e8f0;
+        --green: #22c55e;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+        --amber: #fbbf24;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--background);
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+          'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      body {
+        width: 210mm;
+        min-height: 297mm;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+      }
+      .report-container {
+        background: var(--card-background);
+        box-shadow: 0 10px 40px rgba(30, 41, 59, 0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        border-radius: 0;
+      }
+      .break-page {
+        page-break-after: always;
+      }
+
+      /* CAPA */
+      .cover {
+        background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+        color: #fff;
+        text-align: center;
+        padding: 80px 40px 60px 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 297mm;
+        box-sizing: border-box;
+      }
+      .cover .main-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -3px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .cover .sub-title {
+        font-size: 1.4rem;
+        font-weight: 500;
+        opacity: 0.95;
+        margin-bottom: 32px;
+        max-width: 600px;
+        line-height: 1.4;
+      }
+      .cover .meta {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 12px 24px;
+        border-radius: 8px;
+        backdrop-filter: blur(10px);
+      }
+
+      /* Sumário */
+      .toc {
+        padding: 40px 40px 20px 40px;
+        background: var(--card-background);
+      }
+      .toc h2 {
+        font-size: 1.4rem;
+        margin-bottom: 20px;
+        color: var(--text-primary);
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .toc ul {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .toc li {
+        margin: 0;
+        padding: 8px 12px;
+        background: var(--background);
+        border-radius: 6px;
+        transition: all 0.2s ease;
+      }
+      .toc li:hover {
+        background: var(--primary);
+        color: white;
+      }
+      .toc a {
+        color: inherit;
+        text-decoration: none;
+        font-weight: 500;
+        display: block;
+      }
+
+      /* Section headers */
+      section h2 {
+        font-size: 1.3rem;
+        margin-bottom: 16px;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-primary);
+      }
+
+      /* Quick/Exec/Summary styling */
+      section,
+      .section {
+        margin-bottom: 40px;
+        padding: 0 40px;
+      }
+
+      .quick .score,
+      .risk-score {
+        font-size: 1.2rem;
+        margin: 16px 0 20px 0;
+        font-weight: 600;
+        background: var(--background);
+        padding: 16px 20px;
+        border-radius: 8px;
+        border-left: 4px solid var(--red);
+        color: var(--red);
+      }
+      .risk-score span {
+        color: var(--red);
+        font-weight: bold;
+      }
+
+      /* Lists */
+      .alerts-list,
+      .basic-data,
+      .risk-bars,
+      .recommendations ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .alerts-list li,
+      .basic-data li,
+      .risk-bars li,
+      .recommendations ul li {
+        margin-bottom: 12px;
+        padding: 12px 16px;
+        background: #fffbeb;
+        border-left: 4px solid var(--amber);
+        border-radius: 6px;
+        color: #78350f;
+        position: relative;
+      }
+      .alerts-list li::before {
+        content: '⚠️';
+        position: absolute;
+        left: 16px;
+        color: var(--amber);
+      }
+      .alerts-list li {
+        padding-left: 48px;
+      }
+      .risk-bars li::before {
+        content: '';
+      }
+      .basic-data li {
+        padding-left: 16px;
+        background: var(--background);
+        border-left: 4px solid var(--primary);
+        color: var(--text-primary);
+      }
+      .risk-bars li {
+        font-size: 1rem;
+        background: var(--background);
+        border-left: 4px solid var(--green);
+        color: var(--text-primary);
+      }
+
+      /* Tables */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        margin: 16px 0;
+      }
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 12px;
+        text-align: left;
+      }
+      th {
+        background: var(--primary);
+        color: white;
+        font-weight: 600;
+      }
+      tr:nth-child(even) {
+        background: var(--background);
+      }
+
+      /* Timeline */
+      .timeline {
+        list-style: none;
+        padding-left: 0;
+      }
+      .timeline li {
+        position: relative;
+        padding-left: 32px;
+        margin-bottom: 12px;
+        padding: 12px 16px;
+        background: var(--background);
+        border-radius: 6px;
+      }
+      .timeline li::before {
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 16px;
+        width: 8px;
+        height: 8px;
+        background: var(--primary);
+        border-radius: 50%;
+      }
+
+      /* Placeholders */
+      .graph,
+      .face,
+      .recommendations,
+      .matrix {
+        border: 1px solid var(--border);
+        padding: 20px;
+        background: var(--background);
+        font-size: 1rem;
+        text-align: center;
+        color: var(--text-secondary);
+        border-radius: 8px;
+      }
+
+      /* Process Details */
+      .process-details {
+        background: var(--background);
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border-left: 4px solid var(--red);
+      }
+      .process-details h4 {
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        margin: 16px 0 8px 0;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 4px;
+      }
+      .process-details h4 a {
+        color: var(--primary);
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .process-details h4 a:hover {
+        color: #1e40af;
+        text-decoration: underline;
+      }
+      .process-details h5 {
+        color: var(--red);
+        font-size: 1rem;
+        margin: 12px 0 8px 0;
+        font-weight: 600;
+      }
+      .decision-box {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        padding: 16px;
+        margin: 16px 0;
+      }
+      .decision-box h5 {
+        color: var(--red);
+        margin-bottom: 12px;
+      }
+      .process-details p {
+        margin: 8px 0;
+        line-height: 1.5;
+      }
+      .process-details ul.basic-data li {
+        margin-bottom: 6px;
+        padding: 6px 12px;
+      }
+
+      /* Anexos */
+      .annexes {
+        margin-top: 40px;
+      }
+      .annexes h3 {
+        color: var(--text-primary);
+        font-size: 1.2rem;
+        margin: 24px 0 16px 0;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .annexes h4 {
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        margin: 20px 0 12px 0;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 6px;
+        font-weight: 600;
+      }
+      .annexes h5 {
+        color: var(--red);
+        font-size: 1rem;
+        margin: 16px 0 8px 0;
+        font-weight: 600;
+      }
+      .annexes h6 {
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        margin: 14px 0 6px 0;
+        font-weight: 600;
+      }
+      .annexes p {
+        margin: 8px 0;
+        line-height: 1.6;
+        text-align: justify;
+      }
+      .annexes ol {
+        margin: 12px 0;
+        padding-left: 20px;
+      }
+      .annexes ol li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+      .annexes em {
+        font-style: italic;
+        color: var(--text-secondary);
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        padding: 20px 0;
+        font-size: 0.9rem;
+        background: var(--primary);
+        color: #fff;
+        margin-top: auto;
+      }
+
+      @media print {
+        body {
+          background: none;
+        }
+        .report-container {
+          box-shadow: none;
+          border-radius: 0;
+        }
+        .cover {
+          page-break-after: always;
+        }
+        .toc {
+          page-break-after: always;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="report-container">
+      <!-- CAPA -->
+      <div class="cover">
+        <div class="main-title">
+          <i class="fas fa-shield-alt"></i>
+          PRISMA BI
+        </div>
+        <div class="sub-title">FULL REPORT • Sandoval Rodrigues da Matta</div>
+        <div class="meta">Data: 11/07/2025 • ID: FR-SANDOVAL-0001</div>
+      </div>
+
+      <!-- SUMÁRIO -->
+      <section class="toc">
+        <h2><i class="fas fa-list"></i> Sumário</h2>
+        <ul>
+          <li><a href="#quick">1. Quick Report</a></li>
+          <li><a href="#executive">2. Resumo Executivo Estendido</a></li>
+          <li><a href="#profile">3. Perfil Detalhado</a></li>
+          <li><a href="#sanctions">4. Sanções & Inabilitações</a></li>
+          <li><a href="#processes">5. Processos Judiciais</a></li>
+          <li><a href="#timeline">6. Timeline de Mídia Adversa</a></li>
+          <li><a href="#graph">7. Grafo de Relacionamentos</a></li>
+          <li><a href="#face">8. Reconhecimento Facial</a></li>
+          <li><a href="#matrix">9. Matriz de Risco × Impacto</a></li>
+          <li><a href="#recommendations">10. Recomendações & Apêndices</a></li>
+          <li><a href="#annexes">11. Anexos</a></li>
+        </ul>
+      </section>
+
+      <!-- QUICK REPORT COMPLETO -->
+      <section class="quick" id="quick">
+        <h2><i class="fas fa-bolt"></i> Quick Report</h2>
+        <p>
+          Sandoval Rodrigues da Matta, ex-prefeito de São Luís de Montes Belos,
+          apresenta histórico jurídico extenso com diversos processos ligados à
+          improbidade administrativa, incluindo condenações já transitadas e
+          execuções de sentença em andamento. É mencionado em diversas matérias
+          de imprensa por superfaturamento de imóveis e bloqueio de bens por
+          quase R$ 3 milhões (MPGO). Além disso, está envolvido em ações cíveis,
+          criminais, tributárias e administrativas, muitas relacionadas ao
+          exercício da função pública e contratos com empreiteiras.
+        </p>
+        <div class="risk-score">
+          <i class="fas fa-exclamation-circle"></i> 🔴 Score de Risco:
+          <span>91/100</span> (Alto Risco)
+        </div>
+        <h2><i class="fas fa-exclamation-triangle"></i> Principais Alerts</h2>
+        <ul class="alerts-list">
+          <li>
+            <strong>CONDENAÇÃO RECENTE (25/06/2025):</strong> Sentença
+            condenatória por improbidade administrativa - Processo
+            5501944-23.2017.8.09.0146
+          </li>
+          <li>Condenação por improbidade com execução de sentença em curso.</li>
+          <li>Construtoras investigadas em ações cíveis e administrativas.</li>
+          <li>Superfaturamento e bloqueio de bens na mídia.</li>
+          <li>
+            Processos em várias instâncias (cível, penal, eleitoral, tributária,
+            ambiental).
+          </li>
+          <li>Processos ativos sem desfecho por dano ao erário.</li>
+          <li>
+            <strong>Sanções Aplicadas:</strong> Suspensão de direitos políticos
+            por 8 anos, multa de R$ 85.365,00, proibição de contratar com poder
+            público
+          </li>
+        </ul>
+        <h2><i class="fas fa-info-circle"></i> Dados Básicos</h2>
+        <ul class="basic-data">
+          <li><strong>Nome:</strong> Sandoval Rodrigues da Matta</li>
+          <li><strong>CPF:</strong> 342.242.701-53</li>
+          <li><strong>Nascimento:</strong> 29/04/1965 (60 anos)</li>
+          <li><strong>Cargo:</strong> Ex-prefeito de SLMB (GO)</li>
+        </ul>
+        <h2><i class="fas fa-chart-pie"></i> Distribuição de Riscos</h2>
+        <ul class="risk-bars">
+          <li>Legal: 45%</li>
+          <li>Reputacional: 30%</li>
+          <li>Comportamental: 15%</li>
+          <li>Relacionamentos: 10%</li>
+          <li>Autenticidade: 0% (sem análise facial)</li>
+        </ul>
+        <h2><i class="fas fa-link"></i> Principais Links de Notícias</h2>
+        <p>
+          <a
+            href="https://diariodegoias.com.br/mantida-condenacao-a-ex-prefeito-de-sao-luis-de-montes-belos-por-supervalorizacao-de-imoveis/14811/"
+            target="_blank"
+            >Mantida condenação a ex-prefeito por superfaturamento</a
+          >
+        </p>
+        <p>
+          <a
+            href="https://www.mpgo.mp.br/portal/noticia/execucao-de-sentenca-ex-prefeito-de-sao-luis-de-montes-belos-tem-quase-r-3-mi-bloqueados#.WNtV-mclHRY"
+            target="_blank"
+            >Execução de sentença: ex-prefeito de São Luís de Montes Belos tem
+            quase R$ 3 mi bloqueados</a
+          >
+        </p>
+      </section>
+
+      <!-- EXECUTIVO ESTENDIDO -->
+      <section class="executive" id="executive">
+        <h2><i class="fas fa-file-alt"></i> Resumo Executivo Estendido</h2>
+        <p>
+          Sandoval Rodrigues da Matta, ex-prefeito de São Luís de Montes Belos
+          (GO), possui extensa lista de processos judiciais, com múltiplas
+          condenações por improbidade administrativa, incluindo bloqueio de bens
+          por aproximadamente R$ 3 milhões devido à execução provisória de
+          sentença determinada pelo Ministério Público de Goiás. A análise das
+          mídias revela exposição recorrente envolvendo escândalos de
+          superfaturamento imobiliário e danos ao erário público. Embora grande
+          parte dos processos já esteja encerrada, alguns casos críticos ainda
+          permanecem ativos, especialmente ligados à improbidade administrativa,
+          indicando risco persistente. O volume e natureza das ações judiciais
+          contra o ex-prefeito sugerem um histórico preocupante em relação à
+          gestão pública, ética administrativa e responsabilidade fiscal.
+          Recomenda-se extrema cautela em qualquer associação pública, comercial
+          ou institucional devido ao potencial impacto negativo em reputação e
+          credibilidade.
+        </p>
+      </section>
+
+      <!-- Perfil Detalhado -->
+      <section class="profile" id="profile">
+        <h2><i class="fas fa-user"></i> Perfil Detalhado e Enriquecimento</h2>
+        <ul class="basic-data">
+          <li><strong>Nome:</strong> Sandoval Rodrigues da Matta</li>
+          <li><strong>CPF:</strong> 342.242.701-53</li>
+          <li><strong>Data de Nascimento:</strong> 29/04/1965 (60 anos)</li>
+          <li>
+            <strong>Cargo Público Anterior:</strong> Prefeito de São Luís de
+            Montes Belos (GO)
+          </li>
+          <li>
+            <strong>Status:</strong> Investigado e condenado em múltiplas
+            instâncias judiciais
+          </li>
+        </ul>
+      </section>
+
+      <!-- Sanções -->
+      <section class="sanctions" id="sanctions">
+        <h2><i class="fas fa-ban"></i> Tabela de Sanções e Inabilitações</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Instituição</th>
+              <th>Status</th>
+              <th>Descrição</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TJGO</td>
+              <td>Condenado</td>
+              <td>
+                Improbidade Administrativa - Processo 5501944-23.2017.8.09.0146
+              </td>
+              <td>25/06/2025</td>
+            </tr>
+            <tr>
+              <td>Ministério Público</td>
+              <td>Bloqueio de bens</td>
+              <td>Execução Provisória de sentença (R$ 2.994.158,43)</td>
+              <td>2021-2023</td>
+            </tr>
+            <tr>
+              <td>TJGO</td>
+              <td>Condenado</td>
+              <td>Superfaturamento de imóveis</td>
+              <td>2024</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>
+          <i class="fas fa-gavel"></i> Sanções Aplicadas na Sentença de
+          25/06/2025
+        </h3>
+        <div class="decision-box">
+          <h4>Para Sandoval Rodrigues da Mata:</h4>
+          <ul class="basic-data">
+            <li>• Suspensão dos direitos políticos por 8 anos</li>
+            <li>• Pagamento de multa civil de R$ 85.365,00 (atualizado)</li>
+            <li>• Proibição de contratar com o poder público por 8 anos</li>
+          </ul>
+
+          <h4>Fundamentação Legal:</h4>
+          <ul class="basic-data">
+            <li>
+              • Art. 10, XI, LIA: Liberar verba pública sem estrita observância
+              das normas
+            </li>
+            <li>
+              • Art. 12, II, LIA: Sanções para atos que importam lesão ao erário
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Processos -->
+      <section class="processes" id="processes">
+        <h2>
+          <i class="fas fa-gavel"></i> Citações em geral de processos Judiciais
+        </h2>
+        <ul class="alerts-list">
+          <li>
+            <strong>Ativos:</strong> Município de São Luís de Montes Belos x
+            Sandoval Rodrigues da Matta (Em andamento, TJGO)
+          </li>
+          <li>
+            <strong>Encerrados:</strong> Ministério Público x Sandoval Rodrigues
+            da Matta (Criminal)
+          </li>
+          <li>Casos com Construtora Serra Campos LTDA (TJGO)</li>
+          <li>
+            Múltiplos processos em áreas: cível, penal, eleitoral, tributária e
+            ambiental
+          </li>
+        </ul>
+
+        <h3>
+          <i class="fas fa-exclamation-triangle"></i> Processo Principal -
+          Improbidade Administrativa
+        </h3>
+        <div class="process-details">
+          <h4>
+            <a
+              href="https://www.jusbrasil.com.br/processos/589244364/processo-n-550XXXX-2320178090146-do-tjgo"
+              target="_blank"
+            >
+              Ministério Público do Estado de Goiás x Consercam Construtora
+              Serra Campos LTDA
+            </a>
+          </h4>
+          <p><strong>Processo:</strong> 5501944-23.2017.8.09.0146</p>
+          <p><strong>Juiz:</strong> Ageu de Alencar Miranda</p>
+          <p><strong>Início:</strong> 2017</p>
+          <p>
+            <strong>Natureza:</strong> Ação Civil de Improbidade Administrativa
+          </p>
+          <p><strong>Assunto:</strong> Dano ao Erário - L 8.429/1992</p>
+
+          <h4>Envolvidos:</h4>
+          <ul class="basic-data">
+            <li>
+              <strong>Polo Ativo:</strong> Ministério Público do Estado de Goiás
+            </li>
+            <li>
+              <strong>Polo Passivo:</strong> Sandoval Rodrigues da Mata,
+              Consercam Construtora Serra Campos LTDA, Helemar Albino da Silva,
+              Julio Cesar da Serra Campos
+            </li>
+          </ul>
+
+          <h4>Resumo do Caso:</h4>
+          <p>
+            Em março de 2009, o então prefeito Sandoval Rodrigues da Matta
+            firmou contrato com a empresa CONSERCAM para contratação de artistas
+            para a 33ª Expoagro. O contrato foi realizado mediante
+            inexigibilidade de licitação, mas a empresa era apenas intermediária
+            e não destinatária final dos valores.
+          </p>
+
+          <p>
+            O contrato original (nº 080/2009) envolveu artistas como Maria
+            Cecília e Rodolfo, Chico Rey e Paraná, Léo Magalhães, Cantores de
+            Deus, Chrís Duran, Milionário e José Rico e Bonde do Forronejo, no
+            valor de R$ 200.000,00.
+          </p>
+
+          <p>
+            No dia 04/06/2009, data da realização do show da dupla "Maria
+            Cecília e Rodolfo", o município foi noticiado que a apresentação
+            seria cancelada pelo fato da CONSERCAM não ter adimplido
+            integralmente o contrato com a Work Show Cuidados Artísticos LTDA,
+            empresa responsável pelo pagamento aos cantores.
+          </p>
+
+          <p>
+            Para garantir a participação dos artistas no evento, realizou-se um
+            novo contrato, mediante inexigibilidade de licitação, com a pessoa
+            jurídica Work Show Cuidados Artísticos LTDA (contrato n. 252/2009),
+            no valor de R$ 85.365,00.
+          </p>
+
+          <h4>Problemas Identificados:</h4>
+          <ul class="alerts-list">
+            <li>
+              Contratação de empresa intermediária em vez de empresário
+              exclusivo dos artistas
+            </li>
+            <li>Violação do art. 25, III, da Lei 8.666/93</li>
+            <li>
+              Pagamento em duplicidade, ensejando resultado danoso ao erário
+            </li>
+            <li>
+              Atividade econômica da CONSERCAM não relacionada à produção
+              musical
+            </li>
+            <li>Desrespeito ao parecer jurídico administrativo</li>
+          </ul>
+
+          <h4>Decisão Judicial (25/06/2025):</h4>
+          <div class="decision-box">
+            <h5>CONDENAÇÃO APLICADA:</h5>
+            <ul class="basic-data">
+              <li><strong>Para Sandoval Rodrigues da Mata:</strong></li>
+              <li>• Suspensão dos direitos políticos por 8 anos</li>
+              <li>• Pagamento de multa civil de R$ 85.365,00 (atualizado)</li>
+              <li>• Proibição de contratar com o poder público por 8 anos</li>
+              <li>
+                <strong>Para Júlio César, Helemar Albino e CONSERCAM:</strong>
+              </li>
+              <li>• Perda dos bens ou valores acrescidos ilicitamente</li>
+              <li>• Suspensão dos direitos políticos por 8 anos</li>
+              <li>• Pagamento de multa civil de R$ 85.365,00 (atualizado)</li>
+              <li>• Proibição de contratar com o poder público por 8 anos</li>
+            </ul>
+          </div>
+
+          <h4>Fundamentação Legal:</h4>
+          <ul class="basic-data">
+            <li>
+              <strong>Art. 10, XI, LIA:</strong> Liberar verba pública sem
+              estrita observância das normas
+            </li>
+            <li>
+              <strong>Art. 9º, XI, LIA:</strong> Incorporar ao patrimônio bens,
+              rendas, verbas ou valores do erário
+            </li>
+            <li>
+              <strong>Art. 12, I e II, LIA:</strong> Sanções aplicáveis
+              (suspensão de direitos políticos, multa, proibição de contratar)
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Timeline -->
+      <section class="timeline" id="timeline">
+        <h2><i class="fas fa-calendar-alt"></i> Timeline de Mídia Adversa</h2>
+        <ul class="timeline">
+          <li>
+            <strong>2014:</strong> Primeiras condenações por improbidade
+            administrativa (superfaturamento).
+          </li>
+          <li>
+            <strong>2021–2023:</strong> Execução provisória de sentença com
+            bloqueio de bens (~R$ 3 milhões).
+          </li>
+          <li>
+            <strong>2024:</strong> Mantida condenação por superfaturamento de
+            imóveis.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Reconhecimento Facial -->
+      <section class="face" id="face">
+        <h2><i class="fas fa-camera-retro"></i> Reconhecimento Facial</h2>
+        <div>Não realizado neste relatório inicial.</div>
+      </section>
+
+      <!-- Matriz de Risco -->
+      <section class="matrix" id="matrix">
+        <h2><i class="fas fa-th-list"></i> Matriz de Risco × Impacto</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Risco Legal/Reputacional</th>
+              <th>Impacto Potencial</th>
+              <th>Recomendação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Alto</td>
+              <td>Alto</td>
+              <td>Evitar relacionamento direto ou indireto</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Recomendações -->
+      <section class="recommendations" id="recommendations">
+        <h2><i class="fas fa-lightbulb"></i> Recomendações & Apêndices</h2>
+        <ul class="alerts-list">
+          <li>
+            Evitar associação direta com o indivíduo devido a risco reputacional
+            grave.
+          </li>
+          <li>Realizar acompanhamento mensal dos processos ativos.</li>
+          <li>Não promover eventos públicos ou campanhas com o investigado.</li>
+          <li>
+            <strong>Apêndices:</strong> lista completa de processos judiciais e
+            matérias jornalísticas.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Anexos -->
+      <section class="annexes" id="annexes">
+        <h2><i class="fas fa-file-alt"></i> Anexos</h2>
+
+        <h3><i class="fas fa-gavel"></i> Sentença Judicial Completa</h3>
+        <div class="process-details">
+          <h4>PODER JUDICIÁRIO TRIBUNAL DE JUSTIÇA DO ESTADO DE GOIÁS</h4>
+          <p>
+            <strong
+              >São Luís de Montes Belos - Vara das Fazendas Públicas</strong
+            >
+          </p>
+          <p><strong>Processo:</strong> 5501944-23.2017.8.09.0146</p>
+          <p>
+            <strong>Autor (a):</strong> MINISTÉRIO PÚBLICO DO ESTADO DE GOIÁS
+          </p>
+          <p><strong>Ré(u):</strong> Sandoval Rodrigues Da Mata</p>
+
+          <p>
+            <em
+              >Este despacho/decisão possui força de mandado de
+              citação/intimação, ofício, alvará judicial e, inclusive, carta
+              precatória, nos termos do artigo 136 do Código de Normas e
+              Procedimentos do Foro Judicial - CGJ/TJGO.</em
+            >
+          </p>
+
+          <h4>SENTENÇA</h4>
+
+          <h5>RELATÓRIO</h5>
+          <p>
+            Trata-se de ação civil pública para ressarcimento de prejuízo ao
+            erário em razão de ato de improbidade administrativa c/c pedido de
+            liminar de indisponibilidade de bens, proposta pelo MINISTÉRIO
+            PÚBLICO DO ESTADO DE GOIÁS em face de SANDOVAL RODRIGUES DA MATTA,
+            JÚLIO CÉSAR DA SERRA CAMPOS, HELEMAR ALBINO DA SILVA e CONSERCAM –
+            CONSTRUTORA SERRA CAMPOS LTDA, partes devidamente qualificadas nos
+            autos em epígrafe.
+          </p>
+
+          <p>
+            Em suma, refere a inicial que em março de 2009 o então prefeito, ora
+            réu, Sr. Sandoval da Matta, firmou contrato com a sociedade
+            empresária CONSERCAM, representada por Júlio Campos e Helemar Silva.
+            O contrato ocorreu mediante inexigibilidade de licitação, visando a
+            contratação dos artistas "Maria Cecília e Rodolfo, Chico Rey e
+            Paraná, Léo Magalhães, Cantores de Deus, Chrís Duran, Milionário e
+            José Rico e Bonde do Forronejo". Todavia, a empresa CONSERCAM era
+            intermediária e não destinatária final dos valores.
+          </p>
+
+          <p>
+            No dia 04/06/2009, data da realização do show da dupla "Maria
+            Cecília e Rodolfo", o município foi noticiado que a apresentação
+            seria cancelada pelo fato da CONSERCAM não ter adimplido
+            integralmente o contrato com a Work Show Cuidados Artísticos LTDA,
+            empresa responsável pelo pagamento aos cantores.
+          </p>
+
+          <p>
+            Para garantir a participação dos artistas no evento, realizou-se um
+            novo contrato, mediante inexigibilidade de licitação, com a pessoa
+            jurídica Work Show Cuidados Artísticos LTDA (contrato n. 252/2009 às
+            f. 430/434), no valor de R$ 85.365,00.
+          </p>
+
+          <p>
+            Ao final, aponta o Ministério Público pelo pagamento em duplicidade,
+            ensejando resultado danoso ao erário. Requereu, liminarmente, a
+            indisponibilidade de bens dos requeridos até o limite de R$
+            285.813,13.
+          </p>
+
+          <p>
+            A tutela liminar foi deferida, determinando a disponibilidade dos
+            bens dos réus, e, na mesma oportunidade, determinada a notificação
+            (mov. 4).
+          </p>
+
+          <p>
+            Defesa prévia de Sandoval juntada no mov. 13. CONSERCAM, Júlio César
+            e Helemar deixaram decorrer o prazo para apresentação de defesa
+            prévia (mov. 40).
+          </p>
+
+          <p>
+            Recebimento da inicial em 09/03/2020 (mov. 45), oportunidade que
+            determinada avaliação dos veículos encontrados a título de
+            indisponibilidade de bens e determinada citação dos requeridos.
+            Sandoval Rodrigues da Mata citado (mov. 55). Júlio César da Serra e
+            Construtora Serra Campos – CONSERCAM – citados (mov. 72). Helemar
+            Albino da Silva citado (mov. 87).
+          </p>
+
+          <p>
+            Avaliação dos bens encontrados em nome de Sandoval juntada no mov.
+            65. Sandoval Rodrigues da Mata apresentou contestação (mov. 91),
+            oportunidade que alegou, como prejudicial de mérito, a ocorrência de
+            prescrição intercorrente, em razão do advento da Lei nº 14.230 de
+            2021. No mérito, pugnou pela improcedência dos pedidos iniciais,
+            sustentando a inexistência de ato de improbidade, em virtude da
+            ausência de conduta dolosa, pugnou ainda pela revogação da liminar,
+            com o desbloqueio dos valores em conta bancária e aplicações
+            financeiras.
+          </p>
+
+          <p>
+            Instado, o Ministério Público manifestou-se pela rejeição da
+            alegação de prescrição; decretação de revelia de Júlio César,
+            Helemar Albino da Silva e Construtora Serra Campos LTDA; ao final,
+            requereu o julgamento antecipado da lide (mov. 96).
+          </p>
+
+          <p>
+            O Juízo saneou o feito (mov. 98); rejeitada a tese de superveniência
+            da prescrição, decretou-se a revelia dos réus Júlio César da Serra
+            Campos, Helemar Albino da Silva e CONSERCAM. O pedido de desbloqueio
+            dos valores foi indeferido.
+          </p>
+
+          <p>
+            Em decisão integrativa (mov. 122), o Juízo delimitou a capitulação
+            jurídica da seguinte forma: ato de improbidade administrativa para
+            Sandoval da Matta o artigo 10, inciso XI, da Lei nº 8.429 (com
+            redação dada pela Lei 14.230); e, ato de improbidade administrativa
+            para Júlio Cesar, Helemar Albino e a empresa CONSERCAM o artigo 9º,
+            inciso XI, da Lei nº 8.429 (com redação dada pela Lei 14.230).
+          </p>
+
+          <p>
+            Na fase instrutória, determinou-se a colheita da prova oral (mov.
+            134), oportunidade que ouvidas as testemunhas Maurino dos Santos
+            Sobrinho, Joaquim Pereira Luz e Lenir Dias dos Santos, bem como
+            tomado o interrogatório do réu (mov. 190). Juntada de documentos
+            mencionados em audiência (mov. 200).
+          </p>
+
+          <p>
+            Razões finais apresentadas pelo Ministério Público (mov. 204),
+            pugnando pelo julgamento da procedência dos pedidos iniciais, com o
+            reconhecimento da prática de ato de improbidade administrativa que
+            importa em dano ao erário e em enriquecimento ilícito (artigos 9º e
+            10 da Lei n. 8.429/92), impondo-se a condenação dos requeridos nas
+            sanções previstas no artigo 12, incisos I e II, da Lei n.
+            8.429/1992.
+          </p>
+
+          <p>
+            Razões finais apresentadas pela defesa de Sandoval (mov. 210),
+            apontando pela inexistência de dolo da condução do réu e
+            inexistência de dano ao erário, pugnando pelo julgamento
+            improcedente da ação judicial.
+          </p>
+
+          <p>Vieram os autos conclusos para julgamento.</p>
+
+          <h5>FUNDAMENTAÇÃO</h5>
+
+          <h6>Preliminares e nulidades.</h6>
+          <p>
+            Não havendo questões preliminares e/ou prejudiciais capazes de
+            inviabilizar a análise do mérito da causa, ou mesmo nulidades que
+            possam macular os atos e o processo como um todo, a questão trazida
+            a juízo merece um provimento jurisdicional de cunho material.
+            Ressalta-se que o feito já restou saneado (mov. 98 e 122), pendendo
+            tão somente análise meritória para entrega da prestação
+            jurisdicional.
+          </p>
+
+          <h6>Mérito.</h6>
+          <p>
+            A problemática posta em mesa tem como cerne suposta improbidade na
+            elaboração de contrato mediante inexigibilidade de contratação,
+            porquanto firmado com pessoa jurídica não prestadora do serviço
+            pretendido final (réu Sandoval), acarretando prejuízos ao erário
+            diante da necessidade de reiteração de pagamento, esse último em
+            prol do profissional do setor artístico (Júlio Cesar, Helemar Albino
+            e a empresa CONSERCAM).
+          </p>
+
+          <h6>Do ato ímprobo</h6>
+          <p>
+            Aduz o autor que a intermediação da contratação do artista pela ré
+            CONSERCAM viola o art. 25, III, da Lei 8666/93, vigente à época, que
+            prevê a contratação diretamente ou através de empresário exclusivo.
+          </p>
+
+          <p>
+            <strong>Art. 25.</strong> É inexigível a licitação quando houver
+            inviabilidade de competição, em especial:
+          </p>
+          <ul class="basic-data">
+            <li>
+              <strong>I</strong> - para aquisição de materiais, equipamentos, ou
+              gêneros que só possam ser fornecidos por produtor, empresa ou
+              representante comercial exclusivo, vedada a preferência de marca,
+              devendo a comprovação de exclusividade ser feita através de
+              atestado fornecido pelo órgão de registro do comércio do local em
+              que se realizaria a licitação ou a obra ou o serviço, pelo
+              Sindicato, Federação ou Confederação Patronal, ou, ainda, pelas
+              entidades equivalentes;
+            </li>
+            <li>
+              <strong>II</strong> - para a contratação de serviços técnicos
+              enumerados no art. 13 desta Lei, de natureza singular, com
+              profissionais ou empresas de notória especialização, vedada a
+              inexigibilidade para serviços de publicidade e divulgação;
+            </li>
+            <li>
+              <strong>III</strong> - para contratação de profissional de
+              qualquer setor artístico, diretamente ou através de empresário
+              exclusivo, desde que consagrado pela crítica especializada ou pela
+              opinião pública.
+            </li>
+          </ul>
+
+          <p>
+            Sobre a contratação de artistas, a jurisprudência do Tribunal de
+            Justiça do Estado de Goiás faz distinção entre o empresário
+            exclusivo e a empresa intermediária. Vejamos:
+          </p>
+
+          <div class="decision-box">
+            <h5>
+              EMENTA: APELAÇÃO CÍVEL. AÇÃO CIVIL PÚBLICA POR ATO DE IMPROBIDADE
+              ADMINISTRATIVA.
+            </h5>
+            <p>
+              1. Incidem no caso em comento as regras previstas na Lei nº
+              8.666/93, porquanto esta é a legislação vigente à época da
+              assinatura do contrato, isto é, em 2012.
+            </p>
+            <p>
+              2. Em regra, as contratações públicas devem ser precedidas da
+              realização de certame licitatório. Entretanto, excepcionalmente,
+              diante de situações de inviabilidade de competição, a própria lei
+              admite a inexigibilidade de licitação, como no caso de contratação
+              de profissional do setor artístico, cujo procedimento licitatório
+              pode ser dispensado se o artista for consagrado pela crítica
+              especializada ou opinião pública e que a contratação ocorra
+              diretamente entre as partes ou por intermédio de empresário
+              exclusivo.
+            </p>
+            <p>
+              3. A exclusividade do empresário, pressuposto para a
+              inexigibilidade, envolve atividade perene e duradoura. A mera
+              autorização para a contratação com o ente público em data certa e
+              única não preenche o requisito legal descrito no art. 25, III, da
+              Lei nº 8.666/93, tratando-se de artifício usado para burlar a
+              exigência do prévio procedimento licitatório.
+            </p>
+            <p>
+              4. Em que pese os procedimentos de inexigibilidade viciados, a
+              escolha dos profissionais que se apresentaram na "Festa da
+              Melancia", no Município de Uruana-GO, se deu dentro dos limites da
+              discricionariedade do administrador público, de modo que a celeuma
+              reside tão somente na inadequada formalização e utilização de
+              empresa intermediária que não ostentava a condição de empresária
+              exclusiva das duplas sertanejas supramencionadas.
+            </p>
+            <p>
+              5. É imprescindível a configuração da má-fé do agente público para
+              a incidência do art. 11 da Lei nº 8.429/92, sendo insuficiente a
+              mera prática de irregularidade administrativa, de maneira que a
+              mera ilegalidade não revela a existência de improbidade
+              administrativa, na medida em que esta consiste em uma categoria de
+              ato ilícito mais grave e reprovável, seja por dolo ou culpa do
+              agente.
+            </p>
+            <p>
+              6. Sem condenação em custas e honorários advocatícios, em
+              consonância com o art. 18 da Lei nº 7.345/1985.
+            </p>
+            <p>7. APELO CONHECIDO E DESPROVIDO.</p>
+            <p>
+              <em
+                >(Tribunal de Justiça do Estado de Goiás,
+                5450724-59.2017.8.09.0154, DESEMBARGADOR GUILHERME GUTEMBERG
+                ISAC PINTO, 5ª Câmara Cível, julgado em 25/08/2023 13:45:31)</em
+              >
+            </p>
+          </div>
+
+          <p>
+            Nesse toar, torna-se necessário que a Administração Pública firme
+            contrato com o próprio contratado ou contrate por meio de empresário
+            exclusivo, evitando que intermediários tornem a contratação mais
+            onerosa aos cofres públicos, tendo em vista que, havendo
+            pluralidade, é cabível a licitação diante da viabilidade de
+            competição.
+          </p>
+
+          <p>
+            A singela autorização para a contratação com o ente público em data
+            certa e única não preenche o requisito legal elencado no artigo 25,
+            inciso III, da Lei 8.666/93, consistindo em artifício utilizado para
+            realizar a exigência do certame licitatório. Caso fosse admitida a
+            mera autorização, os artistas poderiam firmar quantas autorizações
+            quisessem, fazendo surgir vários empresários ou representantes. Isso
+            viabilizaria a competição, desautorizando a inexigibilidade para as
+            contratações.
+          </p>
+
+          <p>
+            Vejamos então os documentos apresentados na seara administrativa
+            pela empresa licitante, para constatar se intermediária eventual ou
+            empresária exclusiva dos artistas. O contrato nº 080/2009, tendo por
+            contratada CONSERCAM - CONSTRUTORA SERRA CAMPOS LTDA (Estrutura,
+            promoção e eventos), aponta como objeto o seguinte:
+          </p>
+
+          <p>
+            <strong>Cláusula Terceira - OBJETO DO CONTRATO:</strong> A
+            CONTRATADA assume a responsabilidade da apresentação de atrações
+            artísticas dos shows abaixo relacionadas, durante a realização de
+            Exposição Agropecuária, durante os dias 1º, 02, 03, 04, 05, 06 e 07
+            de junho do corrente ano, como segue:
+          </p>
+          <ul class="basic-data">
+            <li>01/06 - Cantores de Deus;</li>
+            <li>02/06 - Chris Duran</li>
+            <li>03/06 - Milionário & José Rico;</li>
+            <li>04/06 - Maria Cecilia & Rodolfo;</li>
+            <li>05/06 - Chico Rei & Paraná;</li>
+            <li>06/06 - Léo Magalhães;</li>
+            <li>07/06 - Bonde do Forronejo.</li>
+          </ul>
+
+          <p>
+            <strong>Evento:</strong> 33ª Expoagro, 18º Ranking Nacional de
+            Nelore e 6ª Ranking Nacional de Tabapua de São Luís de Montes Belos
+            - GO;
+          </p>
+          <p>
+            <strong>Local:</strong> Parque de Exposições Agropecuária Oscar
+            Moreira;
+          </p>
+          <p><strong>Data:</strong> 30 de maio a 07 de junho de 2009;</p>
+          <p><strong>Duração dos shows:</strong> 02,00 (Duas) Horas;</p>
+
+          <p>
+            Para garantir a presença dos artistas, a empresa contratada –
+            CONSERCAM – apresentou CARTA DE EXCLUSIVIDADE, firmada pelos
+            representantes das personalidades artísticas, conferindo a
+            exclusividade para realização de shows nos dias predeterminados
+            (fls. 154, 155, 156, 157, 158, 159, 162 e 163 do Inquérito Civil
+            juntado com a inicial).
+          </p>
+
+          <p>
+            Dessa feita, em verdade, a pessoa jurídica licitante detinha a
+            exclusividade de venda das referidas personalidades artísticas tão
+            somente nas datas dos referidos eventos, o que evidencia que ela foi
+            apenas uma intermediária nas contratações dos artistas. A
+            exclusividade seria apenas uma garantia de que nos dias previstos
+            para os shows artísticos, a aludida sociedade empresária levaria as
+            personalidades para os respectivos shows de seu interesse, ou seja,
+            a contratada não é empresária exclusiva dos artistas em comento.
+          </p>
+
+          <p>
+            Anote-se que a figura do empresário não se confunde com a pessoa do
+            intermediário, pois aquele é o profissional que gerencia os negócios
+            do artista de forma permanente e duradoura, enquanto o
+            intermediário, hipótese tratada nos autos, agencia eventos em datas
+            específicas e eventuais.
+          </p>
+
+          <p>
+            Com efeito, na espécie, resta demonstrado que a sociedade empresária
+            limitada contratada apenas atuou como intermediária na contratação
+            dos artistas para a festividade promovida pelo Município de São Luís
+            de Montes belos, visto que não detinha com aqueles um vínculo
+            contratual amplo e permanente.
+          </p>
+
+          <p>
+            Logo, há vício que atenta para a probidade administrativa esperada.
+          </p>
+
+          <h6>Do dolo</h6>
+          <p>
+            A despeito da defesa arguir a legalidade do ato, arraigado no
+            parecer jurídico elaborado pelo servidor responsável à época, da
+            análise do parecer jurídico, denota-se conclusão diversa do ato
+            praticado pelo gestor. Vejamos.
+          </p>
+
+          <p>
+            O parecer jurídico trouxe o seguinte tópico concludente (fl. 148 e
+            252 autos físicos – Inquérito Civil que instrui a inicial):
+          </p>
+
+          <div class="decision-box">
+            <p>
+              <em
+                >"Contudo, uma vez justificada a contratação direta, cabe aqui,
+                abrir um parêntese e alerta que a contratação precisa atender as
+                condições estabelecidas no art. 26, inciso III da Lei nº
+                8.666/93, e justificar o preço de acordo com o praticado no
+                mercado c nível de notoriedade.</em
+              >
+            </p>
+            <p>
+              <em
+                >Diante do exposto, analisando assim o objeto da consulta, à luz
+                da legislação, essa Assessoria Jurídica opina pela possibilidade
+                de contratação direta de artistas via inexigibilidade de
+                licitação, nos termos do art. 25, inciso III da Lei nº 8.666/93,
+                conforme minuta do contrato carreado em anexo, devendo,
+                entretanto tratar-se de artistas consagrados pela mídia e
+                opinião pública regional ou nacional, mediante empresário
+                exclusivo e justificativa de preço, por ser de direito e
+                justiça."</em
+              >
+            </p>
+          </div>
+
+          <p>
+            O parecer assevera a possibilidade de contratação mediante
+            inexigibilidade de licitação, nos termos do artigo 26, III, da lei
+            8.666/93, salientando, ao final, a realização do negócio jurídico
+            COM EMPRESÁRIO EXCLUSIVO da personalidade artística. E, conforme já
+            analisado, a empresa CONSERCAM em nenhum momento ostentou a condição
+            de empresária exclusiva dos artistas aventados para a realização do
+            evento, mas sim como mera intermediária da contratação, dada
+            existência de carta de exclusividade para venda de shows, ferindo as
+            diretrizes da legislação cogente e da orientação jurídica esboçada.
+          </p>
+
+          <p>
+            Quando questionado o réu, Sr. Sandoval, em Juízo sobre os motivos
+            que levaram à contratação da empresa CONSERCAM (mov. 189) referiu
+            que foi previamente informado sobre a idoneidade dos representantes
+            da empresa que já teria exclusividade sobre as apresentações dos
+            artistas, justificando o interesse na realização do negócio.
+          </p>
+
+          <p>
+            Outro ponto que merece atenção neste momento de análise na
+            existência de dolo pelo gestor na contratação da empresa CONSERCAM é
+            a descrição das atividades principal e secundária constantes no
+            Cadastro Nacional da Pessoa Jurídica, são elas: 77.39-0-03 – Aluguel
+            de palcos, coberturas e outras estruturas de uso temporário, exceto
+            andaimes, como atividade principal; e 77.29-2-02 – Aluguel de
+            móveis, utensílios e aparelhos de uso doméstico e pessoal,
+            instrumentos musicais, como atividade secundária (fl. 169 Inquérito
+            Civil que instrui a inicial).
+          </p>
+
+          <p>
+            Veja-se que as atividades são correlatas à estrutura física de uso
+            temporário para montagem de eventos, como palcos, móveis,
+            utensílios, aparelhos, dentre outros considerados fungíveis; não há
+            sequer código relacionado à produção musical (90.01-9-02 ou
+            59.20-1-00) – que justificaria eventual circunstância especializante
+            para afastar a necessidade de licitação.
+          </p>
+
+          <p>
+            A assertiva do réu Sandoval durante o interrogatório de contratar a
+            empresa CONSERCAM pelo conhecimento da boa índole dos seus
+            representantes, refutando a orientação jurídica pela contratação de
+            artistas para realização de evento mediante empresário exclusivo,
+            desprezando as atividades comerciais da empresa, que não autorizam a
+            contratação de artista mediante inexigibilidade de licitação,
+            evidenciam o dolo, mediante descaso e malbaratamento do patrimônio
+            público, destinando R$ 200.000,00 (duzentos mil reais) de forma
+            certa e determinada para pessoa previamente estipulada,
+            independentemente do preenchimento dos requisitos legais necessários
+            para cumprimento do objeto contratado.
+          </p>
+
+          <p>
+            Apesar do pagamento integral do contrato pela administração pública
+            (R$ 200.000,00), conforme nota fiscal constante na inicial, o
+            Município de São Luís de Montes Belos precisou efetuar novo
+            pagamento, agora em favor do empresário exclusivo dos artistas para
+            realização do evento (R$ 85.365,00) – Work Show Cuidados Artísticos
+            empresa com atividade econômica fonográfica: CNAE 59.20-1-00, já
+            que, nos termos da prova oral produzida em Juízo, teriam os artistas
+            se negado a fazer a apresentação no evento caso não recebidos na
+            integralidade os valores dos cachês.
+          </p>
+
+          <p>
+            A realização de novo contrato às pressas, não detalhadamente
+            esclarecido, para promover o pagamento dos artistas anunciados no
+            evento é resultado natural, dada escolha pelo gestor de contratação
+            de pessoa incapacitada para cumprimento do objeto. Há, neste toar,
+            relação de dependência entre os danos sofridos pelo erário e a ação
+            do gestor na delimitação de pessoa a receber verba pública para
+            cumprimento do objeto em desrespeito à lei 8.666/93.
+          </p>
+
+          <p>
+            Conclui-se dos elementos produzidos neste feito que o então
+            prefeito, Sr. Sandoval, deu causa à contratação de pessoa
+            previamente estipulada, destinando-a verba pública não devidamente
+            empregada, ensejando o enriquecimento indevido da pessoa jurídica
+            contratada, o que indica ato de improbidade pela inexigibilidade
+            irregular de licitação e favorecimento da empresa CONSERCAM, em
+            desrespeito aos postulados esperados na seara administrativa,
+            legalidade administrativa, moralidade e impessoalidade.
+          </p>
+
+          <p>Nesse mesmo sentido:</p>
+
+          <div class="decision-box">
+            <h5>
+              EMENTA: AÇÃO CIVIL PÚBLICA POR ATO DE IMPROBIDADE ADMINISTRATIVA.
+            </h5>
+            <p>
+              1. Improbidade Administrativa. Dolo. Nos termos da Lei 14.230
+              /2021, que alterou a Lei 8.429 /1992, e das teses jurídicas
+              firmadas pelo eg. STF no Tema 1.199 da repercussão geral, é
+              necessária a comprovação do dolo específico para a configuração do
+              ato de improbidade administrativa.
+            </p>
+            <p>
+              2. Inexigibilidade de Licitação, violação aos Princípios da da
+              Legalidade, Moralidade e Impessoalidade. Superfaturamento. A
+              contratação de empresa para desenvolver site da Câmara Municipal
+              mediante inexigibilidade de licitação contrariou os princípios da
+              legalidade administrativa, da moralidade e da impessoalidade,
+              caracterizando ato de improbidade administrativa porque
+              demonstrado o dolo específico dos réus na contratação irregular.
+            </p>
+            <p>APELAÇÃO CÍVEL CONHECIDA E DESPROVIDA.</p>
+            <p>
+              <em
+                >(TJGO, PROCESSO CÍVEL E DO TRABALHO -> Recursos -> Apelação
+                Cível 5223774-40.2019.8.09.0020, Rel. Des (a). ANTÔNIO CÉZAR
+                PEREIRA MENESES, 6ª Câmara Cível, julgado em 20/05/2024, DJe de
+                20/05/2024)</em
+              >
+            </p>
+          </div>
+
+          <p>
+            O contexto da ação de Sandoval, ao favorecer a empresa CONSERCAM,
+            mesmo não tendo ela atividade econômica relacionada à produção
+            musical, que conferiria presunção de agenciamento de artistas certos
+            e determinados, e desrespeitando o parecer jurídico elaborado de
+            forma administrativa, sugere claramente o direcionamento e conluio
+            para a realização do contrato, daí decorre o dolo na condução das
+            irregularidades; tipificando à saciedade o artigo 10, XI, LIA:
+          </p>
+
+          <p>
+            <strong>Art. 10.</strong> Constitui ato de improbidade
+            administrativa que causa lesão ao erário qualquer ação ou omissão
+            dolosa, que enseje, efetiva e comprovadamente, perda patrimonial,
+            desvio, apropriação, malbaratamento ou dilapidação dos bens ou
+            haveres das entidades referidas no art. 1º desta Lei, e notadamente:
+          </p>
+          <p>
+            <strong>XI</strong> - liberar verba pública sem a estrita
+            observância das normas pertinentes ou influir de qualquer forma para
+            a sua aplicação irregular;
+          </p>
+
+          <p>
+            As demais pessoas que ocupam o polo passivo, Júlio Cesar, Helemar
+            Albino e a empresa CONSERCAM, beneficiadas diretamente pelo
+            recebimento de verba pública, mesmo não ostentando a condição de
+            empresários exclusivos dos artistas, contratando de forma irregular
+            mediante inexigibilidade de licitação, dado já esboçado intento de
+            direcionamento de verba pública em conluio com o então prefeito,
+            incorporaram ao patrimônio particular parte da verba (R$ 85.365,00),
+            tanto que foi necessário novo pagamento pelo Município em favor das
+            personalidades artísticas, em razão do mesmo objeto – apresentação
+            dos artistas Maria Cecília e Rodolfo, Chico Rei e Paraná, e Léo
+            Magalhães, tipificando à saciedade do artigo 9º, XI, LIA:
+          </p>
+
+          <p>
+            <strong>Art. 9º</strong> Constitui ato de improbidade administrativa
+            importando em enriquecimento ilícito auferir, mediante a prática de
+            ato doloso, qualquer tipo de vantagem patrimonial indevida em razão
+            do exercício de cargo, de mandato, de função, de emprego ou de
+            atividade nas entidades referidas no art. 1º desta Lei, e
+            notadamente:
+          </p>
+          <p>
+            <strong>XI</strong> - incorporar, por qualquer forma, ao seu
+            patrimônio bens, rendas, verbas ou valores integrantes do acervo
+            patrimonial das entidades mencionadas no art. 1º desta lei;
+          </p>
+
+          <p>
+            Logo, evidenciado o ato ímprobo, o dolo específico dos agentes, bem
+            como os prejuízos suportados pelo erário. As demais testemunhas
+            ouvidas durante a instrução processual, Maurino dos Santos Sobrinho,
+            Joaquim Pereira Luz e Lenir Dias dos Santos, todos servidores
+            públicos à época dos fatos, não trouxeram informações relevantes
+            para além daquelas já constantes nos documentos angariados no feito,
+            tão somente reafirmaram, em uníssono, o não cumprimento do objeto do
+            contrato pela empresa CONSERCAM, que levou à prisão em flagrante do
+            responsável pela empresa, bem como a tomada de ações pelo Município
+            frente ao constatado prejuízo.
+          </p>
+
+          <h6>Das sanções aplicáveis</h6>
+          <p>
+            O artigo 12, I, da Lei nº 8.429/92, com a redação dada pela Lei nº
+            14.230/2021, prevê as seguintes sanções para os atos de improbidade
+            que importam enriquecimento ilícito:
+          </p>
+
+          <p>
+            <strong>Art. 12.</strong> Independentemente do ressarcimento
+            integral do dano patrimonial, se efetivo, e das sanções penais
+            comuns e de responsabilidade, civis e administrativas previstas na
+            legislação específica, está o responsável pelo ato de improbidade
+            sujeito às seguintes cominações, que podem ser aplicadas isolada ou
+            cumulativamente, de acordo com a gravidade do fato:
+          </p>
+
+          <p>
+            <strong>I</strong> - na hipótese do art. 9º desta Lei, perda dos
+            bens ou valores acrescidos ilicitamente ao patrimônio, perda da
+            função pública, suspensão dos direitos políticos até 14 (catorze)
+            anos, pagamento de multa civil equivalente ao valor do acréscimo
+            patrimonial e proibição de contratar com o poder público ou de
+            receber benefícios ou incentivos fiscais ou creditícios, direta ou
+            indiretamente, ainda que por intermédio de pessoa jurídica da qual
+            seja sócio majoritário, pelo prazo não superior a 14 (catorze) anos;
+          </p>
+
+          <p>
+            <strong>II</strong> - na hipótese do art. 10 desta Lei, perda dos
+            bens ou valores acrescidos ilicitamente ao patrimônio, se concorrer
+            esta circunstância, perda da função pública, suspensão dos direitos
+            políticos até 12 (doze) anos, pagamento de multa civil equivalente
+            ao valor do dano e proibição de contratar com o poder público ou de
+            receber benefícios ou incentivos fiscais ou creditícios, direta ou
+            indiretamente, ainda que por intermédio de pessoa jurídica da qual
+            seja sócio majoritário, pelo prazo não superior a 12 (doze) anos;
+          </p>
+
+          <p>
+            Tais sanções podem ser aplicadas isolada ou cumulativamente, a
+            depender da gravidade do fato, sendo critério orientador do julgador
+            nessa operação a extensão do dano causado e o proveito patrimonial
+            obtido pelo agente, na forma do artigo 12, caput.
+          </p>
+
+          <p>
+            Considerando a natureza e gravidade da conduta praticada pelos réus,
+            que resulta na concessão de verba pública a pessoa previamente
+            escolhida, burlando o rito licitatório, entendo cabível a aplicação
+            das seguintes sanções:
+          </p>
+
+          <p><strong>Para Sandoval Rodrigues da Mata:</strong></p>
+          <ul class="basic-data">
+            <li>
+              1. Suspensão dos direitos políticos pelo prazo de 8 (oito) anos;
+            </li>
+            <li>
+              2. Pagamento de multa civil equivalente ao valor do dano (R$
+              85.365,00, devidamente atualizado até o pagamento, conforme
+              súmulas 43 e 54/STJ e Tema 905/STJ);
+            </li>
+            <li>
+              3. Proibição de contratar com o poder público ou de receber
+              benefícios ou incentivos fiscais ou creditícios, direta ou
+              indiretamente, ainda que por intermédio de pessoa jurídica da qual
+              seja sócio majoritário, pelo prazo de 8 (oito) anos.
+            </li>
+          </ul>
+
+          <p>
+            <strong
+              >Para Júlio César da Serra Campos, Helemar Albino da Silva e
+              CONSERCAM – Construtora Serra Campos LTDA,</strong
+            >
+            essa última somente no que couber, solidariamente:
+          </p>
+          <ul class="basic-data">
+            <li>
+              1. Perda dos bens ou valores acrescidos ilicitamente ao patrimônio
+              (R$ 85.365,00, devidamente atualizado até o pagamento, conforme
+              súmulas 43 e 54/STJ e Tema 905/STJ);
+            </li>
+            <li>
+              2. Suspensão dos direitos políticos pelo prazo de 8 (oito) anos;
+            </li>
+            <li>
+              3. Pagamento de multa civil equivalente ao valor do acréscimo
+              patrimonial patrimônio (R$ 85.365,00, devidamente atualizado até o
+              pagamento, conforme súmulas 43 e 54/STJ e Tema 905/STJ);
+            </li>
+            <li>
+              4. Proibição de contratar com o Município de São Luís de Montes
+              Belos ou de receber benefícios ou incentivos fiscais ou
+              creditícios, direta ou indiretamente, ainda que por intermédio de
+              pessoa jurídica da qual seja sócio majoritário pelo período de 8
+              (oito) anos.
+            </li>
+          </ul>
+
+          <h5>DISPOSITIVO</h5>
+          <p>
+            Ante o exposto, com fundamento no art. 487, I, do Código de Processo
+            Civil, JULGO PROCEDENTES os pedidos formulados na inicial para:
+          </p>
+
+          <ol>
+            <li>
+              <strong>RECONHECER</strong> a prática de ato de improbidade
+              administrativa que importa lesão ao erário, nos termos do artigo
+              10, inciso XI, da Lei nº 8.429/92, pelo réu SANDOVAL RODRIGUES DA
+              MATTA, em relação a contratação de empresa mediante irregularidade
+              de inexigibilidade de licitação, liberando verba pública para
+              pessoa previamente estipulada.
+            </li>
+            <li>
+              <strong>RECONHECER</strong> a prática de ato de improbidade
+              administrativa que em incorporação de patrimônio de verbas do Ente
+              Municipal, nos termos do artigo 9º, inciso XI, da Lei nº 8.429/92,
+              pelos réus JÚLIO CÉSAR DA SERRA CAMPOS, HELEMAR ALBINO DA SILVA E
+              CONSERCAM – CONSTRUTORA SERRA CAMPOS LTDA, em relação ao
+              recebimento de valores para contratação de personalidade artística
+              e não repasse de forma adequada.
+            </li>
+            <li>
+              <strong>APLICAR</strong> ao réu SANDOVAL RODRIGUES MATTA, nos
+              termos do artigo 12, II, da Lei nº 8.429/92, as seguintes sanções:
+              (1) Suspensão dos direitos políticos pelo prazo de 8 (oito) anos;
+              (2) Pagamento de multa civil equivalente ao valor do dano (R$
+              85.365,00, devidamente atualizado até o pagamento, conforme
+              súmulas 43 e 54/STJ e Tema 905/STJ); (3) Proibição de contratar
+              com o Município de São Luís de Montes Belos ou de receber
+              benefícios ou incentivos fiscais ou creditícios, direta ou
+              indiretamente, ainda que por intermédio de pessoa jurídica da qual
+              seja sócio majoritário, pelo prazo de 8 (oito) anos.
+            </li>
+            <li>
+              <strong>APLICAR</strong> aos réus JÚLIO CÉSAR DA SERRA CAMPOS,
+              HELEMAR ALBINO DA SILVA E CONSERCAM – CONSTRUTORA SERRA CAMPOS
+              LTDA, essa última no que couber, de forma solidária, nos termos do
+              artigo 12, I, da Lei nº 8.429/92, as seguintes sanções: (1) Perda
+              dos bens ou valores acrescidos ilicitamente ao patrimônio (R$
+              85.365,00, devidamente atualizado até o pagamento, conforme
+              súmulas 43 e 54/STJ e Tema 905/STJ); (2) Suspensão dos direitos
+              políticos pelo prazo de 8 (oito) anos; (3) Pagamento de multa
+              civil equivalente ao valor do acréscimo patrimonial patrimônio (R$
+              85.365,00, devidamente atualizado até o pagamento, conforme
+              súmulas 43 e 54/STJ e Tema 905/STJ); (4) Proibição de contratar
+              com o Município de São Luís de Montes Belos ou de receber
+              benefícios ou incentivos fiscais ou creditícios, direta ou
+              indiretamente, ainda que por intermédio de pessoa jurídica da qual
+              seja sócio majoritário pelo período de 8 (oito) anos.
+            </li>
+          </ol>
+
+          <p>
+            Por fim, ressalta-se o § 6º do artigo 12 "Se ocorrer lesão ao
+            patrimônio público, a reparação do dano a que se refere esta Lei
+            deverá deduzir o ressarcimento ocorrido nas instâncias criminal,
+            civil e administrativa que tiver por objeto os mesmos fatos".
+          </p>
+
+          <p>
+            Após, o trânsito em julgado, na forma do § 9º do artigo 12 "As
+            sanções previstas neste artigo somente poderão ser executadas após o
+            trânsito em julgado da sentença condenatória", promovam-se as
+            comunicações necessárias para cumprimento da suspensão dos direitos
+            políticos dos réus e proibição de contratação com o poder público,
+            nos exatos termos do § 8º do mesmo artigo.
+          </p>
+
+          <p>Sentença publicada e registrada eletronicamente. Intimem-se.</p>
+
+          <p>
+            Sobrevindo eventual recurso de apelação, intime-se a contraparte
+            para, em querendo, contra-arrazoar e, na sequência, independente de
+            nova conclusão, remetam-se os autos para o Tribunal de Justiça, nos
+            termos do artigo 1.010, § 3º, CPC.
+          </p>
+
+          <p>
+            <strong
+              >São Luís de Montes Belos, datado e assinado
+              eletronicamente.</strong
+            >
+          </p>
+          <p>
+            <strong>Ageu de Alencar Miranda</strong><br />
+            <em>Juiz de Direito</em>
+          </p>
+        </div>
+      </section>
+
+      <footer>Relatório gerado por Prisma BI • Uso confidencial</footer>
+    </div>
+  </body>
+</html>
